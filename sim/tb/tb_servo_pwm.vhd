@@ -55,15 +55,17 @@ begin
 
         -- Wait for a frame start, then count pwm-high clocks over one frame.
         procedure measure_frame(variable high : out natural) is
+            variable acc : natural := 0;
         begin
             wait until rising_edge(frame_tick);
-            high := 0;
+            acc := 0;
             for i in 1 to TB_FRAME_CYC loop
                 wait until rising_edge(clk);
                 if pwm = '1' then
-                    high := high + 1;
+                    acc := acc + 1;
                 end if;
             end loop;
+            high := acc;
         end procedure;
 
         -- Request a width, let it latch (first frame may still be the old one),

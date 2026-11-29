@@ -79,17 +79,21 @@ begin
         -- Count pwm-high clocks over one frame-long window (any alignment
         -- gives the pulse width when the width is stable).
         procedure measure(variable pan_h : out natural; variable tilt_h : out natural) is
+            variable p_acc : natural := 0;
+            variable t_acc : natural := 0;
         begin
-            pan_h := 0; tilt_h := 0;
+            p_acc := 0; t_acc := 0;
             for c in 1 to TB_FRAME_CYC loop
                 wait until rising_edge(clk);
                 if pan_pwm = '1' then
-                    pan_h := pan_h + 1;
+                    p_acc := p_acc + 1;
                 end if;
                 if tilt_pwm = '1' then
-                    tilt_h := tilt_h + 1;
+                    t_acc := t_acc + 1;
                 end if;
             end loop;
+            pan_h  := p_acc;
+            tilt_h := t_acc;
         end procedure;
     begin
         rst_n <= '0';

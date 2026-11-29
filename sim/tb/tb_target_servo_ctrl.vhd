@@ -69,15 +69,17 @@ begin
             end loop;
         end procedure;
 
-        procedure measure_width(variable w : out natural) is
+        procedure measure_width(variable w_out : out natural) is
+            variable acc : natural := 0;
         begin
-            w := 0;
+            acc := 0;
             for c in 1 to TB_FRAME_CYC loop
                 wait until rising_edge(clk);
                 if tgt_pwm = '1' then
-                    w := w + 1;
+                    acc := acc + 1;
                 end if;
             end loop;
+            w_out := acc;
         end procedure;
     begin
         rst_n <= '0'; active <= '0'; enable <= '1';
