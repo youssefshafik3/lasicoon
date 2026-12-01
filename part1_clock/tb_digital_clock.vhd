@@ -9,7 +9,7 @@ use ieee.std_logic_1164.all;
 entity tb_digital_clock is end entity;
 
 architecture sim of tb_digital_clock is
-  constant CLK_PERIOD : time := 20 ns;
+  constant CLK_PERIOD : time := 200 ps;  -- 5 GHz (100 ps low, 100 ps high)
 
   signal clk     : std_logic := '0';
   signal rst_n   : std_logic := '0';

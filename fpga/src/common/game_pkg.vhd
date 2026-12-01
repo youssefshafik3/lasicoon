@@ -6,7 +6,7 @@ PACKAGE game_pkg IS --THIS FILE IS DEDICATED FOR THE CONSTANTS OF THE GAME
 
   -- General
   CONSTANT CLK_FREQ          : INTEGER := 50000000;
-  CONSTANT N_TARGETS         : INTEGER := 5;
+  CONSTANT N_TARGETS         : INTEGER := 4;
   -- Game states
   TYPE game_state_t IS (S_OFF, S_READY, S_PLAYING, S_GAME_OVER);
   -- Scoring and rules

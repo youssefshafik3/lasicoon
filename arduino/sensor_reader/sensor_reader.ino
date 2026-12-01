@@ -26,7 +26,7 @@ const uint8_t PIN_SW_TX  = 3;  // D3 -> voltage divider -> FPGA GPIO[0]
 
 const uint8_t FRAME_SYNC = 0xFF;
 const uint8_t MAX_DATA   = 254;
-const unsigned long FRAME_PERIOD_MS = 20;
+const unsigned long FRAME_PERIOD_MS = 10;
 
 SoftwareSerial fpgaSerial(PIN_SW_RX, PIN_SW_TX);
 
@@ -53,8 +53,8 @@ void setup() {
 void loop() {
   uint8_t frame[4];
   frame[0] = FRAME_SYNC;
-  frame[1] = readScaledClamp(PIN_JOY_X);
-  frame[2] = readScaledClamp(PIN_JOY_Y);
+  frame[1] = readJoy3V3(PIN_JOY_X);
+  frame[2] = readJoy3V3(PIN_JOY_Y);
   frame[3] = MAX_DATA - readScaledClamp(PIN_LDR);
 
   fpgaSerial.write(frame, 4);

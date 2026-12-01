@@ -21,8 +21,8 @@ use work.game_pkg.all;
 
 entity target_servo_ctrl is
     generic (
-        ANGLE_UP     : natural := 105_000; --85_000
-        ANGLE_DOWN   : natural := 45_000; --60_000
+        ANGLE_UP     : natural := 45_000; --85_000
+        ANGLE_DOWN   : natural := 105_000; --60_000
         STEP         : natural := 2_000;  --1_000
         MIN_PULSE    : natural := PULSE_MIN_CYCLES;
         MAX_PULSE    : natural := PULSE_MAX_CYCLES;
