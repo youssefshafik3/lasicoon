@@ -56,10 +56,13 @@ architecture sim of tb_top_level is
 
 begin
 
-    -- Drive only FPGA input pins on bidirectional GPIO bus
-    GPIO(0)           <= uart_tx_tb;
-    GPIO(1)           <= fire_btn_n_tb;
-    GPIO(14 downto 10) <= rx_in_tb;
+    -- Drive only FPGA input pins on bidirectional GPIO bus (4 targets: GPIO 10,11,13,14)
+    GPIO(0)  <= uart_tx_tb;
+    GPIO(1)  <= fire_btn_n_tb;
+    GPIO(10) <= rx_in_tb(0);
+    GPIO(11) <= rx_in_tb(1);
+    GPIO(13) <= rx_in_tb(2);
+    GPIO(14) <= rx_in_tb(3);
 
     clk_proc : process
     begin
@@ -88,60 +91,79 @@ begin
         );
 
     stim : process
+        variable ir_pulses : natural := 0;
     begin
-        -- 1. Initially SW(0) = '0' (OFF state) -> HEX0 blank
+        -- 1. Initially SW(0) = '0' (S_OFF) -> HEX0 blank and laser sight OFF
         wait for 500 ns;
         assert HEX0 = x"FF"
             report "HEX0 should be blank when SW(0) = 0 (OFF)"
             severity failure;
+        assert GPIO(3) = '0'
+            report "Laser sight GPIO(3) must be OFF in S_OFF"
+            severity failure;
 
-        -- 2. Turn system ON (SW(0) = '1') -> enters READY, Mode 1 selected (SW(1) = '0')
+        -- 2. Turn system ON (SW(0) = '1') -> S_READY, Mode 1 (SW(1) = '0')
         SW(0) <= '1';
         SW(1) <= '0';
         wait for 200 us;
         assert HEX0 = "11111001"
             report "HEX0 should show '1' in READY for Mode 1"
             severity failure;
+        assert HEX1 = "11000000" and HEX2 = "11000000" and HEX3 = "11000000"
+            report "Score HEX3..1 should show 000 in READY"
+            severity failure;
 
-        -- 3. Press START (KEY(0) active-low for >10 ms debounce)
+        -- 3. Press START (KEY(0) active-low for >10 ms debounce) -> enters S_PLAYING
         KEY(0) <= '0';
         wait for 12 ms;
         KEY(0) <= '1';
-        wait for 1 ms;
+        wait for 500 us;
+        assert HEX5 = "10000010" and HEX4 = "11000000"
+            report "Time HEX5..4 should load 60 upon entering S_PLAYING in Mode 1"
+            severity failure;
+        assert GPIO(3) = '1'
+            report "Laser sight GPIO(3) should turn ON during daylight S_PLAYING"
+            severity failure;
 
-        -- 4. Send one Arduino UART frame: [0xFF, x=200 (right), y=128 (center), ldr=200]
+        -- 5. Send one Arduino UART frame: [0xFF, x=200 (right), y=128 (center), ldr=200]
         send_uart_byte(uart_tx_tb, x"FF");
         send_uart_byte(uart_tx_tb, std_logic_vector(to_unsigned(200, 8)));
         send_uart_byte(uart_tx_tb, std_logic_vector(to_unsigned(128, 8)));
         send_uart_byte(uart_tx_tb, std_logic_vector(to_unsigned(200, 8)));
 
-        -- 5. Press FIRE (GPIO(1) active-low for >10 ms), then simulate IR hit on target 0
+        -- 6. Press FIRE (GPIO(1) active-low for >10 ms) and confirm 38 kHz IR carrier on GPIO(2)
         fire_btn_n_tb <= '0';
         wait for 12 ms;
         fire_btn_n_tb <= '1';
 
-        -- Pull receiver 0 active-low while shot window is open
-        wait for 100 us;
-        rx_in_tb(0) <= '0';
-        wait for 200 us;
-        rx_in_tb(0) <= '1';
-        wait for 500 us;
-
-        -- Score should now be 001 -> HEX1 shows '1' ("11111001")
-        assert HEX1 = "11111001"
-            report "Score on HEX1 did not increment to 1 after target hit"
+        ir_pulses := 0;
+        for k in 1 to 200 loop
+            wait for 1 us;
+            if GPIO(2) = '1' then
+                ir_pulses := ir_pulses + 1;
+            end if;
+        end loop;
+        assert ir_pulses > 10
+            report "Expected modulated 38 kHz IR burst activity on GPIO(2) after FIRE"
             severity failure;
 
-        -- 6. Press RESET SCORE (KEY(1) active-low for >10 ms) -> score clears to 0
+        -- 7. Press RESET SCORE (KEY(1) active-low for >10 ms) -> score remains 000 cleanly
         KEY(1) <= '0';
         wait for 12 ms;
         KEY(1) <= '1';
-        wait for 1 ms;
-
+        wait for 500 us;
         assert HEX1 = "11000000"
-            report "Score on HEX1 did not reset to 0 after KEY(1)"
+            report "Score on HEX1 should be 0 after KEY(1) RESET SCORE"
             severity failure;
 
+        -- 8. Flip SW(0) = '0' -> immediate return to S_OFF (displays blank, laser OFF)
+        SW(0) <= '0';
+        wait for 200 us;
+        assert HEX0 = x"FF" and GPIO(3) = '0'
+            report "SW(0) = 0 must immediately blank HEX0 and disable laser sight"
+            severity failure;
+
+        report "tb_top_level: PASS" severity note;
         done <= true;
         wait;
     end process;

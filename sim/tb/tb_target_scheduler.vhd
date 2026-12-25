@@ -23,6 +23,8 @@ end entity tb_target_scheduler;
 architecture sim of tb_target_scheduler is
     constant CLK_PERIOD : time    := 20 ns;
     constant TICK_CLKS  : natural := 4;
+    constant ZEROS      : std_logic_vector(N_TARGETS - 1 downto 0) := (others => '0');
+    constant ONES       : std_logic_vector(N_TARGETS - 1 downto 0) := (others => '1');
 
     signal clk       : std_logic := '0';
     signal rst_n     : std_logic := '0';
@@ -177,10 +179,10 @@ begin
         -- wait until some target is active and report which one
         procedure wait_active(variable which : out integer) is
         begin
-            if active = "00000" then
-                wait until active /= "00000" for 200 * CLK_PERIOD;
+            if active = ZEROS then
+                wait until active /= ZEROS for 200 * CLK_PERIOD;
             end if;
-            assert active /= "00000"
+            assert active /= ZEROS
                 report "scheduler never activated a target" severity failure;
             which := -1;
             for i in 0 to N_TARGETS - 1 loop
@@ -195,15 +197,15 @@ begin
             variable which : integer;
         begin
             wait_active(which);
-            wait until up_ok /= "00000" for 50 * CLK_PERIOD;
-            assert up_ok /= "00000" report "up_ok never rose" severity failure;
+            wait until up_ok /= ZEROS for 50 * CLK_PERIOD;
+            assert up_ok /= ZEROS report "up_ok never rose" severity failure;
             edges(2);
             hit_idx <= to_unsigned(which, 3);
             hit_p   <= '1';
             edges(1);
             hit_p   <= '0';
             edges(2);
-            assert active = "00000"
+            assert active = ZEROS
                 report "a hit must retire the target" severity failure;
             assert timeout_p = '0'
                 report "a hit must not cause timeout_p" severity failure;
@@ -227,7 +229,7 @@ begin
                 report "on-time longer than expected" severity failure;
             edges(2);
             assert timeout_p = '0' report "timeout_p must last one clock" severity failure;
-            assert active = "00000" report "timeout must retire the target" severity failure;
+            assert active = ZEROS report "timeout must retire the target" severity failure;
         end procedure;
 
         -- same as do_timeout but without the length check (stress run)
@@ -244,19 +246,19 @@ begin
         edges(2);
 
         -- ---------------- Mode 1 ----------------
-        assert active = "00000" report "nothing active in S_OFF" severity failure;
+        assert active = ZEROS report "nothing active in S_OFF" severity failure;
         mode  <= '0';
         state <= S_PLAYING;
         edges(5);
         for i in 1 to 100 loop
             edges(1);
-            assert active = "11111" report "Mode 1: all targets must be active" severity failure;
+            assert active = ONES report "Mode 1: all targets must be active" severity failure;
             assert timeout_p = '0' report "Mode 1: no timeouts allowed" severity failure;
         end loop;
 
         state <= S_READY;
         edges(4);
-        assert active = "00000" report "targets must clear outside PLAYING" severity failure;
+        assert active = ZEROS report "targets must clear outside PLAYING" severity failure;
 
         -- ---------------- Mode 2 ----------------
         mode  <= '1';
@@ -276,7 +278,7 @@ begin
 
         -- a hit on another target is ignored
         wait_active(idx);
-        wait until up_ok /= "00000" for 50 * CLK_PERIOD;
+        wait until up_ok /= ZEROS for 50 * CLK_PERIOD;
         edges(2);
         hit_idx <= to_unsigned((idx + 1) mod N_TARGETS, 3);
         hit_p   <= '1';
@@ -292,7 +294,7 @@ begin
         wait_active(idx);
         state <= S_GAME_OVER;
         edges(3);
-        assert active = "00000" report "GAME_OVER must clear the target" severity failure;
+        assert active = ZEROS report "GAME_OVER must clear the target" severity failure;
         assert timeout_p = '0' report "no timeout when the game ends" severity failure;
         edges(4);
         state <= S_PLAYING;

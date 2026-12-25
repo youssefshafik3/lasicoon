@@ -10,14 +10,27 @@ greybox_tmp/
 *.smsg
 *.done
 *.jdi
+*.jditmp
 *.pin
 *.bak
-# ModelSim generated
+*.sof
+*.pof
+*.cdf
+*.sld
+*.qdf
+
+# ModelSim / GHDL generated
 work/
+build/
 transcript
 vsim.wlf
 *.wlf
+*.vcd
+*.cf
 modelsim.ini
-# OS
+
+# OS & Editor
 .DS_Store
 Thumbs.db
+*.swp
+*~

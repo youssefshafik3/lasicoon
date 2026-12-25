@@ -76,21 +76,16 @@ END LOOP;
 tick_1s <= '0';
 
 hit_p <= '1';
-hit_idx <= to_unsigned(4, 3);
-WAIT UNTIL rising_edge(clk);
-WAIT FOR 1 ns;
-ASSERT streak_p = '0' REPORT "unexpected streak on hit 3" SEVERITY FAILURE;
-
 hit_idx <= to_unsigned(1, 3);
 WAIT UNTIL rising_edge(clk);
 WAIT FOR 1 ns;
-ASSERT streak_p = '0' REPORT "unexpected streak on hit 4" SEVERITY FAILURE;
+ASSERT streak_p = '0' REPORT "unexpected streak on hit 3" SEVERITY FAILURE;
 
 hit_idx <= to_unsigned(3, 3);
 WAIT UNTIL rising_edge(clk);
 WAIT FOR 1 ns;
 ASSERT streak_p = '1'
-REPORT "Mode 1 streak_p did not fire on 5th unique target" SEVERITY FAILURE;
+REPORT "Mode 1 streak_p did not fire on 4th unique target" SEVERITY FAILURE;
 
 hit_p <= '0';
 WAIT UNTIL rising_edge(clk);
@@ -116,9 +111,6 @@ WAIT FOR 1 ns;
 hit_idx <= to_unsigned(3, 3);
 WAIT UNTIL rising_edge(clk);
 WAIT FOR 1 ns;
-hit_idx <= to_unsigned(4, 3);
-WAIT UNTIL rising_edge(clk);
-WAIT FOR 1 ns;
 ASSERT streak_p = '0'
 REPORT "repeat hit did not clear previous Mode 1 streak" SEVERITY FAILURE;
 
@@ -129,11 +121,11 @@ WAIT FOR 1 ns;
 new_round_p <= '0';
 
 hit_p <= '1';
-FOR i IN 0 TO 3 LOOP
+FOR i IN 0 TO N_TARGETS - 2 LOOP
 hit_idx <= to_unsigned(i, 3);
 WAIT UNTIL rising_edge(clk);
 WAIT FOR 1 ns;
-ASSERT streak_p = '0' REPORT "unexpected streak before 5th target" SEVERITY FAILURE;
+ASSERT streak_p = '0' REPORT "unexpected streak before final target" SEVERITY FAILURE;
 END LOOP;
 hit_p <= '0';
 
@@ -145,7 +137,7 @@ END LOOP;
 tick_1s <= '0';
 
 hit_p <= '1';
-hit_idx <= to_unsigned(4, 3);
+hit_idx <= to_unsigned(N_TARGETS - 1, 3);
 WAIT UNTIL rising_edge(clk);
 WAIT FOR 1 ns;
 ASSERT streak_p = '0'
@@ -158,7 +150,7 @@ WAIT FOR 1 ns;
 new_round_p <= '0';
 
 hit_p <= '1';
-FOR i IN 0 TO 3 LOOP
+FOR i IN 0 TO N_TARGETS - 2 LOOP
 hit_idx <= to_unsigned(i, 3);
 WAIT UNTIL rising_edge(clk);
 WAIT FOR 1 ns;
@@ -166,7 +158,7 @@ ASSERT streak_p = '0'
 REPORT "new_round_p did not clear Mode 1 mask" SEVERITY FAILURE;
 END LOOP;
 
-hit_idx <= to_unsigned(5, 3);
+hit_idx <= to_unsigned(N_TARGETS, 3);
 WAIT UNTIL rising_edge(clk);
 WAIT FOR 1 ns;
 ASSERT streak_p = '0'

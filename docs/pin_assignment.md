@@ -36,15 +36,15 @@
 | `GPIO[6]` | `PIN_BUZZER` | Output | Passive piezo buzzer `+` pin (other leg to common `GND`) |
 | `GPIO[10]` | `rx_sync(0)` | Input | Target 0 `TSOP1738` Pin 3 (`OUT`) + `10 kΩ` external pull-up to DE10-Lite `3.3V` |
 | `GPIO[11]` | `rx_sync(1)` | Input | Target 1 `TSOP1738` Pin 3 (`OUT`) + `10 kΩ` external pull-up to DE10-Lite `3.3V` |
-| `GPIO[12]` | `rx_sync(2)` | Input | Target 2 `TSOP1738` Pin 3 (`OUT`) + `10 kΩ` external pull-up to DE10-Lite `3.3V` |
-| `GPIO[13]` | `rx_sync(3)` | Input | Target 3 `TSOP1738` Pin 3 (`OUT`) + `10 kΩ` external pull-up to DE10-Lite `3.3V` |
-| `GPIO[14]` | `rx_sync(4)` | Input | Target 4 `TSOP1738` Pin 3 (`OUT`) + `10 kΩ` external pull-up to DE10-Lite `3.3V` |
+| `GPIO[13]` | `rx_sync(2)` | Input | Target 2 `TSOP1738` Pin 3 (`OUT`) + `10 kΩ` external pull-up to DE10-Lite `3.3V` |
+| `GPIO[14]` | `rx_sync(3)` | Input | Target 3 `TSOP1738` Pin 3 (`OUT`) + `10 kΩ` external pull-up to DE10-Lite `3.3V` |
 | `GPIO[15]` | `target_pwm(0)` | Output | Target 0 SG90 rotator servo signal (`50 Hz` PWM, powered from `5V` Rail B) |
 | `GPIO[16]` | `target_pwm(1)` | Output | Target 1 SG90 rotator servo signal (`50 Hz` PWM, powered from `5V` Rail B) |
-| `GPIO[17]` | `target_pwm(2)` | Output | Target 2 SG90 rotator servo signal (`50 Hz` PWM, powered from `5V` Rail B) |
-| `GPIO[18]` | `target_pwm(3)` | Output | Target 3 SG90 rotator servo signal (`50 Hz` PWM, powered from `5V` Rail B) |
-| `GPIO[19]` | `target_pwm(4)` | Output | Target 4 SG90 rotator servo signal (`50 Hz` PWM, powered from `5V` Rail B) |
+| `GPIO[18]` | `target_pwm(2)` | Output | Target 2 SG90 rotator servo signal (`50 Hz` PWM, powered from `5V` Rail B) |
+| `GPIO[19]` | `target_pwm(3)` | Output | Target 3 SG90 rotator servo signal (`50 Hz` PWM, powered from `5V` Rail B) |
+
+> **Note (4-Target Build):** `GPIO[12]` (JP1 Pin 15) and `GPIO[17]` (JP1 Pin 20) are intentionally left high-impedance (`'Z'`) via `RX_PINS := (10, 11, 13, 14)` and `SRV_PINS := (15, 16, 18, 19)` in `src/top_level.vhd`.
 
 ## 3. Power & Ground Rules
 - **Common Ground:** DE10-Lite `GND`, Arduino Uno `GND`, `5V/2A` Adapter A `GND`, and `5V/2A` Adapter B `GND` must all share one common ground bus.
-- **Isolated `5V` Rails:** Never tie Adapter A `+5V` (turret servos, optics, receivers) and Adapter B `+5V` (5 target servos) together.
+- **Isolated `5V` Rails:** Never tie Adapter A `+5V` (turret servos, optics, receivers) and Adapter B `+5V` (4 target servos) together.

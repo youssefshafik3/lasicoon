@@ -13,5 +13,5 @@ fi
 for tb in "$@"; do
     echo "=== Running $tb ==="
     ghdl -e --std=93c --workdir=build "$tb"
-    ghdl -r --std=93c --workdir=build "$tb" --vcd="build/${tb}.vcd"
+    ghdl -r --std=93c --workdir=build "$tb" --assert-level=error
 done
